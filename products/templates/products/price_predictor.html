@@ -1,0 +1,506 @@
+{% extends 'products/base.html' %}
+
+{% block title %}AI Price Predictor - PriceIQ{% endblock %}
+
+{% block content %}
+<style>
+    .predictor-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .predictor-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+        .predictor-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .form-card,
+    .results-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+    }
+
+    .form-card:hover,
+    .results-card:hover {
+        border-color: var(--primary);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-3px);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--gradient-primary);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        box-shadow: var(--glow);
+    }
+
+    .card-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .card-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .form-input,
+    .form-select {
+        width: 100%;
+        padding: 0.85rem 1.1rem;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-family: 'JetBrains Mono', monospace;
+        transition: all 0.25s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.25);
+        background: #ffffff;
+    }
+
+    .form-input::placeholder {
+        color: var(--text-tertiary);
+    }
+
+    .input-prefix {
+        position: relative;
+    }
+
+    .input-prefix .form-input {
+        padding-left: 2.4rem;
+    }
+
+    .input-prefix::before {
+        content: '$';
+        position: absolute;
+        left: 0.9rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1rem 1.75rem;
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+        margin-top: 0.5rem;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(255, 107, 53, 0.4);
+    }
+
+    .results-card {
+        animation: slideIn 0.35s ease;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+        text-align: center;
+        margin-bottom: 1.75rem;
+    }
+
+    .predicted-price {
+        font-size: 3.2rem;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1.2;
+        margin-bottom: 0.4rem;
+    }
+
+    .result-label {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.6rem 1.3rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin: 1.25rem 0 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .status-badge.optimal {
+        background: linear-gradient(135deg, #E8F8F7 0%, #D5F4F2 100%);
+        color: #00A896;
+        border: 1px solid #B8ECE8;
+    }
+
+    .status-badge.underpriced {
+        background: linear-gradient(135deg, #FFF9E6 0%, #FFF4CC 100%);
+        color: #F4A100;
+        border: 1px solid #FFE999;
+    }
+
+    .status-badge.overpriced {
+        background: linear-gradient(135deg, #FFE8EF 0%, #FFD6E3 100%);
+        color: #FF6B9D;
+        border: 1px solid #FFBDD4;
+    }
+
+    .price-comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0;
+    }
+
+    .comparison-item {
+        background: var(--bg-hover);
+        padding: 1.25rem;
+        border-radius: 16px;
+        text-align: center;
+        border: 1px solid var(--border-light);
+    }
+
+    .comparison-label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+    }
+
+    .comparison-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--text-primary);
+    }
+
+    .difference-box {
+        background: var(--bg-hover);
+        padding: 1.25rem;
+        border-radius: 16px;
+        margin: 1.25rem 0;
+        text-align: center;
+        border: 1px solid var(--border-light);
+    }
+
+    .difference-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+        margin-bottom: 0.3rem;
+    }
+
+    .recommendation-box {
+        background: var(--gradient-warm);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin-top: 1.75rem;
+    }
+
+    .recommendation-title {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.6rem;
+    }
+
+    .recommendation-text {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+    }
+
+    .placeholder-card {
+        background: var(--bg-card);
+        border: 2px dashed var(--border);
+        border-radius: 20px;
+        padding: 3rem 2rem;
+        text-align: center;
+        color: var(--text-secondary);
+    }
+
+    .placeholder-icon {
+        font-size: 3rem;
+        margin-bottom: 0.75rem;
+        opacity: 0.35;
+    }
+
+    .placeholder-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        color: var(--text-primary);
+    }
+
+    .placeholder-text {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.9rem;
+        margin: 1.75rem 0 0.5rem;
+    }
+
+    .info-item {
+        background: var(--bg-hover);
+        padding: 0.9rem;
+        border-radius: 14px;
+        text-align: center;
+        border: 1px solid var(--border-light);
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+        margin-bottom: 0.2rem;
+        color: var(--text-primary);
+    }
+
+    .info-label {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+</style>
+
+<div class="predictor-container">
+    <div class="header">
+        <div>
+            <h1 class="page-title">AI Price Predictor</h1>
+            <p class="page-subtitle">Get instant ML-powered pricing recommendations</p>
+        </div>
+        {% if ml_enabled %}
+        <span class="badge badge-success" style="font-size: 0.95rem; padding: 0.6rem 1.1rem;">✓ ML Active</span>
+        {% else %}
+        <span class="badge badge-danger" style="font-size: 0.95rem; padding: 0.6rem 1.1rem;">✗ ML Offline</span>
+        {% endif %}
+    </div>
+
+    <div class="predictor-grid">
+        <div class="form-card">
+            <div class="card-header">
+                <div class="header-icon">🎯</div>
+                <div>
+                    <h2 class="card-title">Product Details</h2>
+                    <p class="card-subtitle">Enter product information</p>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Base Price</label>
+                        <div class="input-prefix">
+                            <input type="number" name="base_price" class="form-input"
+                                   placeholder="0.00" step="0.01" min="0" required
+                                   value="{% if prediction %}{{ prediction.base_price }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Competitor Price</label>
+                        <div class="input-prefix">
+                            <input type="number" name="competitor_price" class="form-input"
+                                   placeholder="0.00" step="0.01" min="0" required
+                                   value="{% if prediction %}{{ prediction.competitor_price }}{% endif %}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select" required>
+                        <option value="">Select category...</option>
+                        {% for cat_value, cat_label in categories %}
+                        <option value="{{ cat_value }}" {% if prediction and prediction.category == cat_value %}selected{% endif %}>
+                            {{ cat_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Stock Level</label>
+                        <input type="number" name="stock_level" class="form-input"
+                               placeholder="0" min="0" required
+                               value="{% if prediction %}{{ prediction.stock_level }}{% endif %}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Customer Reviews</label>
+                        <input type="number" name="customer_reviews" class="form-input"
+                               placeholder="0" min="0" required
+                               value="{% if prediction %}{{ prediction.customer_reviews }}{% endif %}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Average Rating (1-5)</label>
+                    <input type="number" name="average_rating" class="form-input"
+                           placeholder="0.0" step="0.1" min="1" max="5" required
+                           value="{% if prediction %}{{ prediction.average_rating }}{% endif %}">
+                </div>
+
+                <button type="submit" class="submit-btn">🤖 Predict Optimal Price</button>
+            </form>
+        </div>
+
+        {% if prediction %}
+        <div class="results-card">
+            <div class="result-header">
+                <div class="result-label">ML Predicted Optimal Price</div>
+                <div class="predicted-price">${{ prediction.predicted_price }}</div>
+                <div class="status-badge {{ prediction.status_class }}">
+                    {% if prediction.status == 'OPTIMAL' %}✓{% elif prediction.status == 'UNDERPRICED' %}↑{% else %}↓{% endif %}
+                    {{ prediction.status }}
+                </div>
+            </div>
+
+            <div class="price-comparison">
+                <div class="comparison-item">
+                    <div class="comparison-label">Your Price</div>
+                    <div class="comparison-value">${{ prediction.base_price }}</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">Competitor</div>
+                    <div class="comparison-value">${{ prediction.competitor_price }}</div>
+                </div>
+            </div>
+
+            <div class="difference-box">
+                <div class="comparison-label">Price Difference</div>
+                <div class="difference-value"
+                     style="color:
+                        {% if prediction.price_difference > 0 %}
+                            var(--success)
+                        {% elif prediction.price_difference < 0 %}
+                            var(--danger)
+                        {% else %}
+                            var(--primary)
+                        {% endif %};">
+                    {% if prediction.price_difference > 0 %}+{% endif %}${{ prediction.price_difference }}
+                </div>
+                <div>{% if prediction.price_difference > 0 %}+{% endif %}{{ prediction.percent_difference }}%</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-value">{{ prediction.category }}</div>
+                    <div class="info-label">Category</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value">{{ prediction.stock_level }}</div>
+                    <div class="info-label">Stock</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value">⭐ {{ prediction.average_rating }}</div>
+                    <div class="info-label">Rating</div>
+                </div>
+            </div>
+
+            <div class="recommendation-box">
+                <div class="recommendation-title">💡 Recommendation</div>
+                <div class="recommendation-text">{{ prediction.recommendation }}</div>
+            </div>
+        </div>
+        {% else %}
+        <div class="placeholder-card">
+            <div class="placeholder-icon">📊</div>
+            <h3 class="placeholder-title">Prediction Results</h3>
+            <p class="placeholder-text">Fill the form and click "Predict Optimal Price"</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

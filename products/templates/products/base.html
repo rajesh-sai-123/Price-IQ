@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PriceIQ - ML-Powered Pricing Intelligence{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Warm Color Palette */
+            --primary: #FF6B35;
+            --primary-dark: #E85A2A;
+            --secondary: #FFA94D;
+            --accent: #FF8E53;
+            --success: #4ECDC4;
+            --warning: #FFD93D;
+            --danger: #FF6B9D;
+            
+            /* Backgrounds - Soft & Warm */
+            --bg-dark: #FFF9F5;
+            --bg-card: #FFFFFF;
+            --bg-hover: #FFF4ED;
+            --bg-sidebar: #FFFBF7;
+            
+            /* Text Colors - Warm Grays */
+            --text-primary: #2D3436;
+            --text-secondary: #636E72;
+            --text-tertiary: #B2BEC3;
+            
+            /* Borders & Shadows */
+            --border: #F0E6DC;
+            --border-light: #FAF0E6;
+            
+            /* Gradients - Warm & Vibrant */
+            --gradient-primary: linear-gradient(135deg, #FF6B35 0%, #FFA94D 100%);
+            --gradient-secondary: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            --gradient-accent: linear-gradient(135deg, #FF8E53 0%, #FE6B8B 100%);
+            --gradient-warm: linear-gradient(135deg, #FFF9F5 0%, #FFF4ED 100%);
+            
+            /* Shadows - Soft & Warm */
+            --shadow-sm: 0 2px 8px rgba(255, 107, 53, 0.08);
+            --shadow-md: 0 4px 16px rgba(255, 107, 53, 0.12);
+            --shadow-lg: 0 8px 32px rgba(255, 107, 53, 0.16);
+            --glow: 0 0 20px rgba(255, 107, 53, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Warm animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 107, 53, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 169, 77, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(78, 205, 196, 0.04) 0%, transparent 50%);
+            animation: backgroundShift 30s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(3%, 3%) rotate(1deg); }
+            66% { transform: translate(-3%, 3%) rotate(-1deg); }
+        }
+        
+        /* Sidebar Navigation - Warm & Clean */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            z-index: 100;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(255, 107, 53, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: var(--gradient-primary);
+            opacity: 0.08;
+            transition: width 0.3s ease;
+            border-radius: 12px;
+        }
+        
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--primary);
+            background: var(--bg-hover);
+        }
+        
+        .nav-item:hover::before,
+        .nav-item.active::before {
+            width: 100%;
+        }
+        
+        .nav-item .icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 1rem;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+            background: linear-gradient(135deg, #FFF4ED 0%, #FFE9DC 100%);
+        }
+
+        .user-section {
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-light);
+            padding-top: 1rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem 3rem;
+            min-height: 100vh;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            font-weight: 400;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        
+        /* Cards - Warm & Elevated */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-change {
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .stat-change.positive {
+            color: var(--success);
+        }
+        
+        .stat-change.negative {
+            color: var(--danger);
+        }
+        
+        /* Buttons - Warm & Inviting */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.875rem 1.75rem;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 6px 24px rgba(255, 107, 53, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+        }
+        
+        /* Badges - Colorful & Warm */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.875rem;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+        
+        .badge-success {
+            background: linear-gradient(135deg, #E8F8F7 0%, #D5F4F2 100%);
+            color: #ffffff;   /* changed from #E85A2A to white */
+            border: 1px solid #B8ECE8;
+        }
+
+        
+        .badge-warning {
+            background: linear-gradient(135deg, #FFF9E6 0%, #FFF4CC 100%);
+            color: #F4A100;
+            border: 1px solid #FFE999;
+        }
+        
+        .badge-danger {
+            background: linear-gradient(135deg, #FFE8EF 0%, #FFD6E3 100%);
+            color: #FF6B9D;
+            border: 1px solid #FFBDD4;
+        }
+        
+        .badge-primary {
+            background: linear-gradient(135deg, #FFE9DC 0%, #FFD9C4 100%);
+            color: var(--primary);
+            border: 1px solid #FFCDB0;
+        }
+        
+        /* Messages - Warm Notifications */
+        .messages {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        
+        .message {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .message.success {
+            border-left: 3px solid var(--success);
+            background: linear-gradient(135deg, #FFFFFF 0%, #E8F8F7 100%);
+        }
+        
+        .message.error {
+            border-left: 3px solid var(--danger);
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFE8EF 100%);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            
+            .main-content {
+                margin-left: 240px;
+                padding: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .mobile-menu-btn {
+                display: inline-block;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="logo">PriceIQ</div>
+
+        <!-- Back to ecommerce home -->
+        <a href="{% url 'store_home' %}" class="nav-item">
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10 19l-7-7 7-7M3 12h18" />
+            </svg>
+            Back to Store
+        </a>
+
+        <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Dashboard
+        </a>
+
+        <a href="{% url 'price_predictor' %}" class="nav-item {% if request.resolver_match.url_name == 'price_predictor' %}active{% endif %}">
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            Price Predictor
+        </a>
+
+        <a href="{% url 'refresh_predictions' %}" class="nav-item">
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Refresh ML
+        </a>
+
+        <!-- Cart / user section -->
+        <div class="user-section">
+            <a href="{% url 'cart' %}" class="nav-item">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1 5h12l-1-5M4 3H3m13 0h1" />
+                </svg>
+                Cart ({{ cart_items|default:0 }})
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <button class="mobile-menu-btn" id="mobile-menu" aria-label="Toggle navigation">
+                ☰
+            </button>
+        </header>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_js %}
+    <script>
+    (function() {
+        const btn = document.getElementById('mobile-menu');
+        const sidebar = document.querySelector('.sidebar');
+        if (btn && sidebar) {
+            btn.addEventListener('click', function() {
+                sidebar.classList.toggle('open');
+            });
+        }
+    })();
+    </script>
+    {% endblock %}
+</body>
+</html>

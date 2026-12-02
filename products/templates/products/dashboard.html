@@ -1,0 +1,461 @@
+{% extends 'products/base.html' %}
+
+{% block title %}Dashboard - PriceIQ{% endblock %}
+
+{% block content %}
+<div class="header">
+    <div>
+        <h1 class="page-title">Analytics Dashboard</h1>
+        <p class="page-subtitle">Real-time pricing intelligence powered by machine learning</p>
+    </div>
+    <a href="{% url 'refresh_predictions' %}" class="btn btn-primary">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Refresh Predictions
+    </a>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value">{{ total_products|default:"0" }}</div>
+        <div class="stat-change positive">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+            Active Catalog
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value">${{ total_revenue|floatformat:0|default:"0" }}</div>
+        <div class="stat-change positive">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+            From all sales
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-label">Average Rating</div>
+        <div class="stat-value">{{ avg_rating|floatformat:1|default:"0.0" }}<span style="font-size: 1.5rem; color: var(--text-secondary);">/5.0</span></div>
+        <div class="stat-change">
+            ⭐ Customer satisfaction
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-label">ML Status</div>
+        <div class="stat-value" style="font-size: 2rem;">
+            {% if ml_enabled %}
+            <span style="color: white; font-size: 1rem; padding: 0.5rem 1rem;">✓ Active</span>
+            {% else %}
+            <span class="badge-danger" style="font-size: 1rem; padding: 0.5rem 1rem;">✗ Offline</span>
+            {% endif %}
+        </div>
+        <div class="stat-change">
+            Pricing engine
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .pricing-insights {
+        grid-column: span 8;
+    }
+    
+    .quick-stats {
+        grid-column: span 4;
+    }
+    
+    .chart-card {
+        grid-column: span 6;
+    }
+    
+    .full-width {
+        grid-column: span 12;
+    }
+    
+    @media (max-width: 1200px) {
+        .pricing-insights,
+        .quick-stats,
+        .chart-card {
+            grid-column: span 12;
+        }
+    }
+    
+    .pricing-circle {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 2rem auto;
+    }
+    
+    .circle-bg {
+        fill: none;
+        stroke: var(--border);
+        stroke-width: 20;
+    }
+    
+    .circle-progress {
+        fill: none;
+        stroke: url(#gradient);
+        stroke-width: 20;
+        stroke-linecap: round;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+        transition: stroke-dashoffset 1s ease;
+    }
+    
+    .circle-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+    
+    .circle-value {
+        font-size: 3rem;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        line-height: 1;
+    }
+    
+    .circle-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+    }
+    
+    .pricing-breakdown {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .breakdown-item {
+        text-align: center;
+        padding: 1.5rem;
+        background: var(--bg-dark);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+    }
+    
+    .breakdown-value {
+        font-size: 2rem;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        margin-bottom: 0.5rem;
+    }
+    
+    .breakdown-label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    
+    .product-row {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s ease;
+    }
+    
+    .product-row:hover {
+        background: var(--bg-hover);
+    }
+    
+    .product-row:last-child {
+        border-bottom: none;
+    }
+    
+    .product-info {
+        flex: 1;
+    }
+    
+    .product-name {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .product-id {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .product-price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--success);
+    }
+    
+    .category-card {
+        padding: 1.5rem;
+        background: var(--bg-dark);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .category-card:hover {
+        border-color: var(--primary);
+        transform: translateX(4px);
+    }
+    
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .category-name {
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+    
+    .category-count {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .category-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    
+    .category-stat {
+        text-align: center;
+    }
+    
+    .category-stat-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--primary);
+    }
+    
+    .category-stat-label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .recent-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+    
+    .product-card {
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .product-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .product-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .product-card:hover::before {
+        opacity: 1;
+    }
+    
+    .product-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+    }
+    
+    .product-card-title {
+        font-weight: 600;
+        font-size: 1.125rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .product-card-id {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .product-card-price {
+        font-size: 1.5rem;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--success);
+        margin: 1rem 0;
+    }
+    
+    .product-card-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+</style>
+
+<!-- Pricing Insights & Category Stats -->
+<div class="dashboard-grid">
+    <div class="card pricing-insights">
+        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 2rem;">Pricing Optimization</h2>
+        
+        <div class="pricing-circle">
+            <svg width="200" height="200" style="display: block;">
+                <defs>
+                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#0066FF;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#00D4AA;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <circle class="circle-bg" cx="100" cy="100" r="80"></circle>
+                <circle class="circle-progress" cx="100" cy="100" r="80" 
+                        stroke-dasharray="{{ optimal|default:0 }} {{ total_products|default:100 }}"
+                        stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="circle-text">
+                <div class="circle-value">{{ optimal|default:"0" }}</div>
+                <div class="circle-label">Optimally Priced</div>
+            </div>
+        </div>
+        
+        <div class="pricing-breakdown">
+            <div class="breakdown-item" style="border-left: 3px solid var(--success);">
+                <div class="breakdown-value" style="color: var(--success);">{{ optimal|default:"0" }}</div>
+                <div class="breakdown-label">Optimal</div>
+            </div>
+            <div class="breakdown-item" style="border-left: 3px solid var(--warning);">
+                <div class="breakdown-value" style="color: var(--warning);">{{ underpriced|default:"0" }}</div>
+                <div class="breakdown-label">Underpriced</div>
+            </div>
+            <div class="breakdown-item" style="border-left: 3px solid var(--danger);">
+                <div class="breakdown-value" style="color: var(--danger);">{{ overpriced|default:"0" }}</div>
+                <div class="breakdown-label">Overpriced</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card quick-stats">
+        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">Category Distribution</h2>
+        {% for category in category_stats %}
+        <div class="category-card">
+            <div class="category-header">
+                <span class="category-name">{{ category.category }}</span>
+                <span class="category-count">{{ category.count }} products</span>
+            </div>
+            <div class="category-stats">
+                <div class="category-stat">
+                    <div class="category-stat-value">${{ category.avg_price|floatformat:0 }}</div>
+                    <div class="category-stat-label">Avg Price</div>
+                </div>
+                <div class="category-stat">
+                    <div class="category-stat-value">${{ category.total_rev|floatformat:0 }}</div>
+                    <div class="category-stat-label">Revenue</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="card full-width">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="font-size: 1.5rem; font-weight: 700;">Top Revenue Products</h2>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">View All</a>
+        </div>
+        
+        {% for product in top_products %}
+        <div class="product-row">
+            <div class="product-info">
+                <div class="product-name">{{ product.name }}</div>
+                <div class="product-id">{{ product.product_id }} • {{ product.category }}</div>
+            </div>
+            <div style="text-align: right;">
+                <div class="product-price">${{ product.total_revenue|floatformat:0 }}</div>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ product.units_sold }} units</div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 2rem;">No products available</p>
+        {% endfor %}
+    </div>
+    
+    <div class="card full-width">
+        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 2rem;">Recent Products</h2>
+        <div class="recent-grid">
+            {% for product in recent_products %}
+            <a href="{% url 'product_detail' product.product_id %}" class="product-card" style="text-decoration: none; color: inherit;">
+                <div class="product-card-header">
+                    <div>
+                        <div class="product-card-title">{{ product.name }}</div>
+                        <div class="product-card-id">{{ product.product_id }}</div>
+                    </div>
+                    <span class="badge badge-primary">{{ product.category }}</span>
+                </div>
+                <div class="product-card-price">${{ product.current_price }}</div>
+                <div class="product-card-meta">
+                    <div class="meta-item">
+                        <span>⭐</span>
+                        <span>{{ product.average_rating }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>📦</span>
+                        <span>{{ product.stock_level }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>💰</span>
+                        <span>{{ product.units_sold }} sold</span>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <p style="text-align: center; color: var(--text-secondary); grid-column: 1/-1; padding: 2rem;">No products available</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
