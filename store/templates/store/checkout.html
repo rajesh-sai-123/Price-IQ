@@ -1,0 +1,418 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Checkout - PriceIQ{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+    }
+    
+    .checkout-header {
+        margin-bottom: 2rem;
+    }
+    
+    .checkout-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .checkout-subtitle {
+        color: #636E72;
+        font-size: 1.125rem;
+    }
+    
+    .checkout-content {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+    }
+    
+    .checkout-form {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    
+    .form-section {
+        margin-bottom: 2rem;
+    }
+    
+    .form-section h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #2D3436;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .form-grid.full {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #2D3436;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+        padding: 0.875rem;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        transition: all 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .required {
+        color: #FF6B9D;
+    }
+    
+    .order-summary {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+    
+    .summary-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+    
+    .summary-items {
+        margin-bottom: 1.5rem;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    .summary-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+    
+    .summary-item-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+    
+    .summary-item-details {
+        flex: 1;
+    }
+    
+    .summary-item-name {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #2D3436;
+        margin-bottom: 0.25rem;
+    }
+    
+    .summary-item-qty {
+        font-size: 0.875rem;
+        color: #636E72;
+    }
+    
+    .summary-item-price {
+        font-weight: 700;
+        color: #667eea;
+    }
+    
+    .summary-totals {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #e9ecef;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        color: #636E72;
+    }
+    
+    .summary-row.total {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e9ecef;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2D3436;
+    }
+    
+    .place-order-btn {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.125rem;
+        cursor: pointer;
+        margin-top: 1.5rem;
+        transition: all 0.3s;
+    }
+    
+    .place-order-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+    }
+    
+    .place-order-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .back-to-cart {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .back-to-cart:hover {
+        text-decoration: underline;
+    }
+    
+    .empty-checkout {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    
+    .empty-checkout-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+    
+    .empty-checkout h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-checkout p {
+        color: #636E72;
+        margin-bottom: 2rem;
+    }
+    
+    .shop-now-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+    
+    .shop-now-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+    }
+    
+    .security-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding: 0.75rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        color: #636E72;
+        font-size: 0.875rem;
+    }
+    
+    @media (max-width: 1024px) {
+        .checkout-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .order-summary {
+            position: static;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+    <div class="checkout-header">
+        <h1>Checkout</h1>
+        <p class="checkout-subtitle">Complete your order</p>
+    </div>
+    
+    {% if cart_items %}
+    <div class="checkout-content">
+        <div class="checkout-form">
+            <form method="POST" id="checkout-form">
+                {% csrf_token %}
+                
+                <!-- Shipping Information -->
+                <div class="form-section">
+                    <h2>Shipping Information</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Full Name <span class="required">*</span></label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="phone">Phone <span class="required">*</span></label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="zipcode">Zipcode <span class="required">*</span></label>
+                            <input type="text" id="zipcode" name="zipcode" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid full">
+                        <div class="form-group">
+                            <label for="address">Address <span class="required">*</span></label>
+                            <textarea id="address" name="address" required></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="city">City <span class="required">*</span></label>
+                            <input type="text" id="city" name="city" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="state">State <span class="required">*</span></label>
+                            <input type="text" id="state" name="state" required>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <div class="order-summary">
+            <h2 class="summary-title">Order Summary</h2>
+            
+            <div class="summary-items">
+                {% for item in cart_items %}
+                <div class="summary-item">
+                    <img src="{% static item.product.image_url %}" 
+                         alt="{{ item.product.name }}" 
+                         class="summary-item-image">
+                    <div class="summary-item-details">
+                        <div class="summary-item-name">{{ item.product.name }}</div>
+                        <div class="summary-item-qty">Qty: {{ item.quantity }}</div>
+                    </div>
+                    <div class="summary-item-price">${{ item.product.current_price }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="summary-totals">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>${{ cart.get_cart_total }}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>Free</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Tax (estimated)</span>
+                    <span>${{ cart.get_cart_total|floatformat:2 }}</span>
+                </div>
+                
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>${{ cart.get_cart_total }}</span>
+                </div>
+            </div>
+            
+            <button type="submit" form="checkout-form" class="place-order-btn">
+                Place Order
+            </button>
+            
+            <div class="security-badge">
+                🔒 Secure checkout
+            </div>
+            
+            <a href="{% url 'cart' %}" class="back-to-cart">← Back to Cart</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="checkout-content">
+        <div class="empty-checkout">
+            <div class="empty-checkout-icon">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Add some items to your cart before checking out.</p>
+            <a href="{% url 'shop' %}" class="shop-now-btn">Start Shopping</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,403 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PriceIQ Store - Smart Shopping{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #FFA94D;
+            --accent: #4ECDC4;
+            --bg: #FFF9F5;
+            --bg-card: #FFFFFF;
+            --text: #2D3436;
+            --text-light: #636E72;
+            --border: #F0E6DC;
+            --shadow: 0 4px 16px rgba(255, 107, 53, 0.12);
+            --shadow-lg: 0 8px 32px rgba(255, 107, 53, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FF6B35 0%, #FFA94D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -0.5rem;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+        }
+
+        .cart-icon {
+            position: relative;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.5rem;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .auth-group {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            margin-left: 1rem;
+            padding-left: 1.5rem;
+            border-left: 2px solid var(--border);
+        }
+
+        /* Your requested gradient style for admin buttons */
+        .admin-link {
+            background: linear-gradient(135deg, #FF6B35 0%, #FFA94D 100%);
+            color: white;
+            padding: 0.625rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .admin-link:hover {
+            box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Slightly toned version for Sign out so it feels secondary */
+        .admin-link-secondary {
+            background: linear-gradient(135deg, rgba(255,107,53,0.1) 0%, rgba(255,169,77,0.25) 100%);
+            color: var(--text);
+            border: 1px solid rgba(255, 107, 53, 0.25);
+        }
+
+        .admin-link-secondary:hover {
+            box-shadow: 0 4px 16px rgba(255, 107, 53, 0.25);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, rgba(255,107,53,0.2) 0%, rgba(255,169,77,0.35) 100%);
+        }
+
+        .user-greeting {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .messages {
+            position: fixed;
+            top: 6rem;
+            right: 2rem;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .message {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .message.success {
+            border-left: 3px solid var(--accent);
+            background: linear-gradient(135deg, #FFFFFF 0%, #E8F8F7 100%);
+        }
+
+        .message.warning {
+            border-left: 3px solid #FFD93D;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF9E6 100%);
+        }
+
+        .footer {
+            background: white;
+            border-top: 1px solid var(--border);
+            margin-top: 4rem;
+            padding: 3rem 2rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #FF6B35 0%, #FFA94D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-link {
+            display: block;
+            color: var(--text-light);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .footer-link:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="{% url 'store_home' %}" class="logo">PriceIQ</a>
+            
+            <nav class="nav">
+                <a href="{% url 'store_home' %}" class="nav-link {% if request.resolver_match.url_name == 'store_home' %}active{% endif %}">Home</a>
+                <a href="{% url 'shop' %}" class="nav-link {% if request.resolver_match.url_name == 'shop' %}active{% endif %}">Shop</a>
+                <a href="{% url 'cart' %}" class="cart-icon">
+                    🛒
+                    <span class="cart-badge" id="cart-count">
+                        {{ cart_items|default:0 }}
+                    </span>
+                </a>
+
+                <div class="auth-group">
+                    {% if user.is_authenticated %}
+                        <span class="user-greeting">Hi, {{ user.username }}</span>
+                        
+                        {% if user.is_staff %}
+                            <a href="{% url 'dashboard' %}" class="admin-link">
+                                Admin Dashboard
+                            </a>
+                        {% endif %}
+
+                        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="admin-link admin-link-secondary">
+                                Sign out
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="nav-link">Login</a>
+                        <a href="{% url 'signup' %}" class="admin-link">Sign Up</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>PriceIQ</h3>
+                <p style="color: var(--text-light);">
+                    Smart pricing intelligence powered by AI. 
+                    Get the best deals on quality products.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h3>Shop</h3>
+                <a href="{% url 'shop' %}" class="footer-link">All Products</a>
+                <a href="{% url 'shop' %}?category=Electronics" class="footer-link">Electronics</a>
+                <a href="{% url 'shop' %}?category=Clothing" class="footer-link">Clothing</a>
+                <a href="{% url 'shop' %}?category=Home" class="footer-link">Home</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <a href="#" class="footer-link">Contact Us</a>
+                <a href="#" class="footer-link">Shipping Info</a>
+                <a href="#" class="footer-link">Returns</a>
+                <a href="#" class="footer-link">FAQ</a>
+            </div>
+            <div class="footer-section">
+                <h3>About</h3>
+                <a href="#" class="footer-link">About Us</a>
+                <a href="#" class="footer-link">Our Story</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'dashboard' %}" class="footer-link">Admin Portal</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 PriceIQ. All rights reserved. Powered by AI.
+        </div>
+    </footer>
+
+    <script>
+    function getCookie(name) {
+        let value = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let c of cookies) {
+                const cookie = c.trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    value = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return value;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const buttons = document.querySelectorAll('.js-add-to-cart');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const url = btn.dataset.url;
+                if (!url) return;
+
+                btn.disabled = true;
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    });
+                    const data = await res.json();
+                    if (data.ok) {
+                        const badge = document.querySelector('#cart-count');
+                        if (badge) badge.textContent = data.cart_count;
+                    }
+                } catch (e) {
+                    console.error('Add to cart failed', e);
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+    });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,391 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Order Success - PriceIQ{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container {
+        max-width: 800px;
+        margin: 4rem auto;
+        padding: 0 2rem;
+    }
+    
+    .success-card {
+        background: white;
+        border-radius: 24px;
+        padding: 4rem 3rem;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+    
+    .success-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        font-size: 4rem;
+        animation: successPop 0.6s ease-out;
+    }
+    
+    @keyframes successPop {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    .success-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .success-subtitle {
+        font-size: 1.25rem;
+        color: #636E72;
+        margin-bottom: 2rem;
+    }
+    
+    .order-details {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 2rem;
+        margin: 2rem 0;
+        text-align: left;
+    }
+    
+    .order-details h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #2D3436;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        color: #636E72;
+        font-weight: 500;
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: #2D3436;
+    }
+    
+    .order-id {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        margin: 1rem 0;
+    }
+    
+    .order-items {
+        margin: 2rem 0;
+    }
+    
+    .order-items h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-align: left;
+    }
+    
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        text-align: left;
+    }
+    
+    .item-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: white;
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .item-name {
+        font-weight: 600;
+        color: #2D3436;
+        margin-bottom: 0.25rem;
+    }
+    
+    .item-qty {
+        font-size: 0.875rem;
+        color: #636E72;
+    }
+    
+    .item-price {
+        font-weight: 700;
+        color: #667eea;
+        font-size: 1.125rem;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s;
+        display: inline-block;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .btn-secondary:hover {
+        background: #f8f9fa;
+    }
+    
+    .confirmation-email {
+        background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CD 100%);
+        border-left: 4px solid #FFD93D;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin: 2rem 0;
+        text-align: left;
+    }
+    
+    .confirmation-email-icon {
+        font-size: 1.5rem;
+        margin-right: 0.5rem;
+    }
+    
+    .confirmation-email p {
+        margin: 0;
+        color: #8B6914;
+        font-weight: 500;
+    }
+    
+    .next-steps {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e9ecef;
+    }
+    
+    .next-steps h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #2D3436;
+    }
+    
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        text-align: center;
+    }
+    
+    .step {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+    
+    .step-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .step-title {
+        font-weight: 600;
+        color: #2D3436;
+        margin-bottom: 0.25rem;
+    }
+    
+    .step-desc {
+        font-size: 0.875rem;
+        color: #636E72;
+    }
+    
+    @media (max-width: 768px) {
+        .success-card {
+            padding: 3rem 2rem;
+        }
+        
+        .success-title {
+            font-size: 2rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+        
+        .steps-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon">✓</div>
+        
+        <h1 class="success-title">Order Placed Successfully!</h1>
+        <p class="success-subtitle">Thank you for your purchase</p>
+        
+        <div class="order-id">{{ order.order_id }}</div>
+        
+        <div class="confirmation-email">
+            <span class="confirmation-email-icon">📧</span>
+            <p>A confirmation email has been sent to <strong>{{ order.shipping_email }}</strong></p>
+        </div>
+        
+        <div class="order-details">
+            <h3>Order Summary</h3>
+            <div class="detail-row">
+                <span class="detail-label">Order Date</span>
+                <span class="detail-value">{{ order.created_at|date:"F d, Y" }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Total Amount</span>
+                <span class="detail-value">${{ order.total_amount }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Payment Status</span>
+                <span class="detail-value">{{ order.get_payment_status_display }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Order Status</span>
+                <span class="detail-value">{{ order.get_order_status_display }}</span>
+            </div>
+        </div>
+        
+        {% if order_items %}
+        <div class="order-items">
+            <h3>Items Ordered ({{ order_items|length }})</h3>
+            {% for item in order_items %}
+            <div class="order-item">
+                <img src="https://via.placeholder.com/60x60/667eea/ffffff?text={{ item.product.category }}" 
+                     alt="{{ item.product.name }}" 
+                     class="item-image">
+                <div class="item-details">
+                    <div class="item-name">{{ item.product.name }}</div>
+                    <div class="item-qty">Quantity: {{ item.quantity }}</div>
+                </div>
+                <div class="item-price">${{ item.price }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="order-details">
+            <h3>Shipping Address</h3>
+            <div class="detail-row">
+                <span class="detail-label">Name</span>
+                <span class="detail-value">{{ order.shipping_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Address</span>
+                <span class="detail-value">{{ order.shipping_address }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">City, State</span>
+                <span class="detail-value">{{ order.shipping_city }}, {{ order.shipping_state }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Zipcode</span>
+                <span class="detail-value">{{ order.shipping_zipcode }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Phone</span>
+                <span class="detail-value">{{ order.shipping_phone }}</span>
+            </div>
+        </div>
+        
+        <div class="next-steps">
+            <h3>What's Next?</h3>
+            <div class="steps-grid">
+                <div class="step">
+                    <div class="step-icon">📦</div>
+                    <div class="step-title">Processing</div>
+                    <p class="step-desc">We're preparing your order</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">🚚</div>
+                    <div class="step-title">Shipping</div>
+                    <p class="step-desc">Delivery in 3-5 business days</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">✨</div>
+                    <div class="step-title">Enjoy</div>
+                    <p class="step-desc">Enjoy your products!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{% url 'shop' %}" class="btn btn-primary">Continue Shopping</a>
+            <a href="{% url 'store_home' %}" class="btn btn-secondary">Go to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

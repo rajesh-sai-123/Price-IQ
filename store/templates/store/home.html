@@ -1,0 +1,799 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}PriceIQ - Smart Shopping with AI-Powered Pricing{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Layout */
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 1.5rem 4rem;
+    }
+
+    /* Hero Section */
+    .hero {
+        background: radial-gradient(circle at top left, #8ea7ff 0%, #667eea 35%, #764ba2 100%);
+        padding: 4.5rem 2rem;
+        text-align: left;
+        color: #ffffff;
+        border-radius: 24px;
+        margin: 2rem 0 3rem;
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 2.5rem;
+        align-items: center;
+    }
+
+    .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 10% 20%, rgba(255,255,255,0.15) 0, transparent 55%),
+            radial-gradient(circle at 80% 0%, rgba(255,255,255,0.08) 0, transparent 60%);
+        opacity: 0.9;
+    }
+
+    .hero-content,
+    .hero-visual {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.16);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 1.25rem;
+        border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .hero-pill-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34,197,94,0.4);
+    }
+
+    .hero h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+    }
+
+    .hero-highlight {
+        color: #ffe082;
+    }
+
+    .hero p {
+        font-size: 1.05rem;
+        margin-bottom: 1.75rem;
+        opacity: 0.96;
+        max-width: 32rem;
+    }
+
+    .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        font-size: 0.85rem;
+        opacity: 0.95;
+    }
+
+    .hero-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .hero-meta-icon {
+        font-size: 1rem;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .btn {
+        padding: 0.9rem 1.7rem;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .btn-primary {
+        background: #ffffff;
+        color: #4338ca;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.45);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: #e5e7eb;
+        border: 1px solid rgba(229,231,235,0.7);
+    }
+
+    .btn-outline:hover {
+        background: rgba(15,23,42,0.3);
+    }
+
+    .btn-icon {
+        font-size: 1.2rem;
+        margin-left: 0.15rem;
+    }
+
+    .hero-visual {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .hero-card {
+        background: rgba(15,23,42,0.75);
+        border-radius: 20px;
+        padding: 1.4rem 1.6rem;
+        box-shadow: 0 18px 40px rgba(15,23,42,0.65);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(148,163,184,0.45);
+    }
+
+    .hero-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-size: 0.8rem;
+        color: #e5e7eb;
+    }
+
+    .hero-card-title {
+        font-weight: 600;
+    }
+
+    .hero-chip {
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        background: rgba(22,163,74,0.12);
+        color: #4ade80;
+        border: 1px solid rgba(34,197,94,0.5);
+    }
+
+    .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .hero-metric-label {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin-bottom: 0.2rem;
+    }
+
+    .hero-metric-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #e5e7eb;
+    }
+
+    .hero-metric-pill {
+        font-size: 0.75rem;
+        color: #a5b4fc;
+    }
+
+    .hero-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        color: #9ca3af;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .hero-dot-row {
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+    }
+
+    .hero-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(148,163,184,0.5);
+    }
+
+    .hero-dot--active {
+        background: #a5b4fc;
+    }
+
+    /* Section Headers */
+    .section {
+        margin: 0 0 3.5rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 1.5rem;
+        gap: 1rem;
+    }
+
+    .section-header h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #111827;
+    }
+
+    .section-subtitle {
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+
+    .view-all {
+        color: #4f46e5;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .view-all:hover {
+        gap: 0.6rem;
+    }
+
+    /* Category Cards */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .category-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 1.6rem 1.4rem;
+        text-align: left;
+        box-shadow: 0 10px 30px rgba(15,23,42,0.06);
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.18s ease;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+    }
+
+    .category-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at top right, rgba(129,140,248,0.2) 0, transparent 60%);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        pointer-events: none;
+    }
+
+    .category-card:hover::before {
+        opacity: 1;
+    }
+
+    .category-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(15,23,42,0.09);
+    }
+
+    .category-icon {
+        font-size: 2rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .category-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+        color: #111827;
+    }
+
+    .category-description {
+        color: #6b7280;
+        font-size: 0.85rem;
+    }
+
+    /* Product Grid */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.75rem;
+    }
+
+    .product-card {
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 14px 35px rgba(15,23,42,0.08);
+        transition: all 0.18s ease;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #e5e7eb;
+    }
+
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 22px 55px rgba(15,23,42,0.15);
+    }
+
+    .product-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        background: #f3f4f6;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.25s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.03);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 0.9rem;
+        left: 0.9rem;
+        background: rgba(15,23,42,0.84);
+        color: #f9fafb;
+        font-size: 0.7rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+
+    .product-info {
+        padding: 1.3rem 1.3rem 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .product-category {
+        font-size: 0.75rem;
+        color: #6366f1;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-bottom: 0.25rem;
+    }
+
+    .product-name {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+        color: #111827;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: #f59e0b;
+        font-size: 0.8rem;
+        margin-top: 0.4rem;
+    }
+
+    .product-rating-count {
+        color: #6b7280;
+        font-size: 0.78rem;
+    }
+
+    .product-bottom-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 0.75rem;
+        gap: 0.75rem;
+    }
+
+    .product-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .product-price-sub {
+        display: block;
+        font-size: 0.7rem;
+        color: #9ca3af;
+    }
+
+    .add-to-cart-btn {
+        flex: 0 0 auto;
+        padding: 0.7rem 1rem;
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+        color: #ffffff;
+        border-radius: 999px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        box-shadow: 0 12px 30px rgba(79,70,229,0.45);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .add-to-cart-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 40px rgba(79,70,229,0.6);
+        opacity: 0.96;
+    }
+
+    .add-to-cart-btn:disabled {
+        opacity: 0.7;
+        cursor: default;
+        box-shadow: none;
+        transform: none;
+    }
+
+    .add-to-cart-icon {
+        font-size: 1rem;
+    }
+
+    /* Features Section */
+    .features {
+        background: radial-gradient(circle at top, #eef2ff 0%, #f9fafb 45%, #eef2ff 100%);
+        border-radius: 24px;
+        padding: 3.2rem 2rem;
+        margin: 1rem 0 0;
+        border: 1px solid #e5e7eb;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.75rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .feature {
+        text-align: left;
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .feature-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        box-shadow: 0 10px 25px rgba(15,23,42,0.08);
+        flex-shrink: 0;
+    }
+
+    .feature h3 {
+        font-size: 1rem;
+        margin: 0 0 0.25rem;
+        color: #111827;
+    }
+
+    .feature p {
+        color: #6b7280;
+        font-size: 0.88rem;
+    }
+
+    /* Empty States */
+    .empty-state {
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        color: #6b7280;
+        border-radius: 18px;
+        background: #f9fafb;
+        border: 1px dashed #e5e7eb;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+        .hero {
+            grid-template-columns: minmax(0, 1fr);
+            text-align: left;
+            padding: 3.5rem 1.75rem;
+        }
+
+        .hero-content {
+            order: 1;
+        }
+
+        .hero-visual {
+            order: 2;
+        }
+
+        .hero h1 {
+            font-size: 2.4rem;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .page-container {
+            padding-inline: 1.1rem;
+        }
+
+        .hero {
+            padding: 2.8rem 1.4rem;
+            margin-top: 1.5rem;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn,
+        .add-to-cart-btn {
+            width: 100%;
+        }
+
+        .product-image {
+            height: 210px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+            <div class="hero-pill">
+                <span class="hero-pill-dot"></span>
+                AI-powered pricing • Live optimization
+            </div>
+            <h1 id="hero-title">
+                Elevate Your <span class="hero-highlight">shopping</span> journey.
+            </h1>
+            <p>
+                Discover products priced in real time with intelligent AI, so you always catch the best deals without hunting across multiple tabs.
+            </p>
+            <div class="hero-buttons">
+                <a href="{% url 'shop' %}" class="btn btn-primary">
+                    Start shopping smarter
+                    <span class="btn-icon">➜</span>
+                </a>
+                <button type="button" class="btn btn-outline" onclick="window.location.href='{% url 'shop' %}?category=Electronics'">
+                    Explore top electronics
+                </button>
+            </div>
+            <div class="hero-meta" aria-label="PriceIQ highlights">
+                <span>
+                    <span class="hero-meta-icon">⚡</span>
+                    Dynamic prices updated hourly
+                </span>
+                <span>
+                    <span class="hero-meta-icon">⭐</span>
+                    Trusted by thousands of shoppers
+                </span>
+                <span>
+                    <span class="hero-meta-icon">🔒</span>
+                    Secure payments, easy returns
+                </span>
+            </div>
+        </div>
+
+        <!-- Small “analytics” style preview for credibility, not navigation -->
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-card">
+                <div class="hero-card-header">
+                    <span class="hero-card-title">Today’s pricing impact</span>
+                    <span class="hero-chip">Live AI optimization</span>
+                </div>
+                <div class="hero-metrics">
+                    <div>
+                        <div class="hero-metric-label">Avg. savings</div>
+                        <div class="hero-metric-value">18%</div>
+                        <div class="hero-metric-pill">vs usual store price</div>
+                    </div>
+                    <div>
+                        <div class="hero-metric-label">Smart orders</div>
+                        <div class="hero-metric-value">1.2k</div>
+                        <div class="hero-metric-pill">last 24 hours</div>
+                    </div>
+                    <div>
+                        <div class="hero-metric-label">Price checks</div>
+                        <div class="hero-metric-value">35k</div>
+                        <div class="hero-metric-pill">this week</div>
+                    </div>
+                </div>
+                <div class="hero-footer">
+                    <span>Prices monitored across major marketplaces</span>
+                    <div class="hero-dot-row">
+                        <span class="hero-dot hero-dot--active"></span>
+                        <span class="hero-dot"></span>
+                        <span class="hero-dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Section -->
+    <section class="section" aria-labelledby="category-title">
+        <div class="section-header">
+            <div>
+                <h2 id="category-title">Shop by category</h2>
+                <p class="section-subtitle">Jump straight into what you are looking for.</p>
+            </div>
+        </div>
+        <div class="category-grid">
+            <a href="{% url 'shop' %}?category=Electronics" class="category-card">
+                <div class="category-icon" aria-hidden="true">📱</div>
+                <div class="category-name">Electronics</div>
+                <p class="category-description">Smartphones, wearables, and gadgets curated with real-time deals.</p>
+            </a>
+            <a href="{% url 'shop' %}?category=Clothing" class="category-card">
+                <div class="category-icon" aria-hidden="true">👕</div>
+                <div class="category-name">Clothing</div>
+                <p class="category-description">Everyday essentials and statement fits at optimized prices.</p>
+            </a>
+            <a href="{% url 'shop' %}?category=Home" class="category-card">
+                <div class="category-icon" aria-hidden="true">🏠</div>
+                <div class="category-name">Home</div>
+                <p class="category-description">Make your space cozy with AI-picked value buys.</p>
+            </a>
+            <a href="{% url 'shop' %}?category=Toys" class="category-card">
+                <div class="category-icon" aria-hidden="true">🎮</div>
+                <div class="category-name">Toys</div>
+                <p class="category-description">Games and toys that keep fun high and prices fair.</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="section" aria-labelledby="featured-title">
+        <div class="section-header">
+            <div>
+                <h2 id="featured-title">Featured for you</h2>
+                <p class="section-subtitle">Handpicked products with strong reviews and smart pricing.</p>
+            </div>
+            <a href="{% url 'shop' %}" class="view-all">
+                See all products
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+            <article class="product-card">
+                <div class="product-image-wrapper">
+                    <span class="product-badge">
+                        ⭐ Top value
+                    </span>
+                    <img
+                        src="{% static product.image_url %}"
+                        alt="{{ product.name }}"
+                        class="product-image"
+                        loading="lazy"
+                    >
+                </div>
+                <div class="product-info">
+                    <div class="product-category">{{ product.category }}</div>
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <div class="product-rating">
+                        <span>★ {{ product.average_rating|default:"4.5" }}</span>
+                        <span class="product-rating-count">
+                            ({{ product.customer_reviews|default:"120" }} reviews)
+                        </span>
+                    </div>
+                    <div class="product-bottom-row">
+                        <div class="product-price">
+                            ${{ product.current_price }}
+                            <span class="product-price-sub">AI‑optimized in real time</span>
+                        </div>
+                        <button
+                            type="button"
+                            class="add-to-cart-btn js-add-to-cart"
+                            data-url="{% url 'add_to_cart' product.product_id %}"
+                            aria-label="Add {{ product.name }} to cart"
+                        >
+                            <span class="add-to-cart-icon">🛒</span>
+                            Add
+                        </button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            No featured products yet. Check back soon as our AI discovers the best deals for you.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" aria-labelledby="benefits-title">
+        <div class="section-header" style="margin-bottom: 2rem;">
+            <div>
+                <h2 id="benefits-title">Shopping that feels effortless</h2>
+                <p class="section-subtitle">Clear delivery, returns, and protection—no fine print surprises.</p>
+            </div>
+        </div>
+        <div class="features-grid">
+            <div class="feature">
+                <div class="feature-icon">🚚</div>
+                <div>
+                    <h3>Fast, free delivery</h3>
+                    <p>Free shipping on orders over $50 with real‑time tracking and reliable delivery partners.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🛒</div>
+                <div>
+                    <h3>Easy returns</h3>
+                    <p>30‑day hassle‑free returns with a simple, guided process inside your account.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🛡️</div>
+                <div>
+                    <h3>Protected purchases</h3>
+                    <p>1‑year warranty on electronics plus secure payment methods you already trust.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
